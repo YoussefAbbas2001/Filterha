@@ -1,0 +1,44 @@
+site_name: Filterha
+site_description: Learn, simulate, tune and select digital filters - from moving averages to the unscented Kalman filter.
+repo_url: https://github.com/YoussefAbbas2001/Filterha
+repo_name: YoussefAbbas2001/Filterha
+docs_dir: docs
+nav:
+  - Home: README.md
+  - 1. Fundamentals: 01-fundamentals.md
+  - 2. Moving averages: 02-moving-average.md
+  - 3. Exponential smoothing: 03-exponential-smoothing.md
+  - 4. The g-h family: 04-gh-filters.md
+  - 5. Classical IIR filters: 05-iir-filters.md
+  - 6. Adaptive filters: 06-adaptive-filters.md
+  - 7. The Kalman filter: 07-kalman-filter.md
+  - 8. Non-linear filters and fusion: 08-nonlinear-and-fusion.md
+  - 9. Choosing and tuning: 09-choosing-and-tuning.md
+  - 10. References: 10-references.md
+theme:
+  name: material
+  palette:
+    primary: indigo
+    accent: blue
+  features:
+    - navigation.footer
+    - content.code.copy
+plugins:
+  - search
+  - callouts
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+validation:
+  links:
+    not_found: info
