@@ -1,0 +1,1027 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn, simulate, tune and select digital filters - from moving averages to the unscented Kalman filter.">
+      
+      
+      
+      
+        <link rel="prev" href="../07-kalman-filter/">
+      
+      
+        <link rel="next" href="../09-choosing-and-tuning/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>8. Non-linear filters and fusion - Filterha</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#8-non-linear-filters-and-sensor-fusion" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Filterha" class="md-header__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Filterha
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              8. Non-linear filters and fusion
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Filterha" class="md-nav__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Filterha
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-moving-average/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Moving averages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-exponential-smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Exponential smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-gh-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. The g-h family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-iir-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Classical IIR filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-adaptive-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Adaptive filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Kalman filter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Non-linear filters and fusion
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Non-linear filters and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#81-the-problem-with-non-linear-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 The problem with non-linear models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#82-extended-kalman-filter-ekf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Extended Kalman filter (EKF)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#83-unscented-kalman-filter-ukf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 Unscented Kalman filter (UKF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.3 Unscented Kalman filter (UKF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#demo-a-pendulum-seen-by-a-camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Demo: a pendulum seen by a camera
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#84-sensor-fusion-gyroscope-accelerometer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 Sensor fusion: gyroscope + accelerometer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.4 Sensor fusion: gyroscope + accelerometer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#complementary-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Complementary filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kalman-filter-with-bias-estimation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kalman filter with bias estimation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#85-multi-dimensional-tracking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 Multi-dimensional tracking
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-choosing-and-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Choosing and tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#81-the-problem-with-non-linear-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 The problem with non-linear models
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#82-extended-kalman-filter-ekf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 Extended Kalman filter (EKF)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#83-unscented-kalman-filter-ukf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 Unscented Kalman filter (UKF)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.3 Unscented Kalman filter (UKF)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#demo-a-pendulum-seen-by-a-camera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Demo: a pendulum seen by a camera
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#84-sensor-fusion-gyroscope-accelerometer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 Sensor fusion: gyroscope + accelerometer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="8.4 Sensor fusion: gyroscope + accelerometer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#complementary-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Complementary filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#kalman-filter-with-bias-estimation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Kalman filter with bias estimation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#85-multi-dimensional-tracking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.5 Multi-dimensional tracking
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="8-non-linear-filters-and-sensor-fusion">8. Non-linear filters and sensor fusion</h1>
+<p>Real robots rarely live in a linear world. A camera measures angles, a radar measures range and
+bearing, a pendulum swings along an arc. This chapter covers the two standard extensions of the
+Kalman filter, then shows how filters <strong>fuse</strong> sensors whose weaknesses complement each other.</p>
+<h2 id="81-the-problem-with-non-linear-models">8.1 The problem with non-linear models</h2>
+<div class="arithmatex">\[
+x_k = f(x_{k-1}, u_k) + w_k, \qquad z_k = h(x_k) + v_k
+\]</div>
+<p>A Gaussian pushed through a non-linear <span class="arithmatex">\(f\)</span> or <span class="arithmatex">\(h\)</span> is no longer Gaussian. Its mean is not <span class="arithmatex">\(f\)</span> of the
+old mean. Both filters below approximate the result with a Gaussian again; they differ in <em>how</em>.</p>
+<p><img alt="A Gaussian in range-bearing pushed into x-y. The linearised mean (EKF) sits off the true mean; the sigma-point mean (UKF) is much closer." src="../images/f08_unscented.png" /></p>
+<h2 id="82-extended-kalman-filter-ekf">8.2 Extended Kalman filter (EKF)</h2>
+<p>Linearise around the current estimate with the Jacobians
+<span class="arithmatex">\(F_k = \frac{\partial f}{\partial x}\big|_{\hat x_{k-1}}\)</span> and <span class="arithmatex">\(H_k = \frac{\partial h}{\partial x}\big|_{\hat x^-_k}\)</span>,
+then use the linear equations for the covariances:</p>
+<div class="arithmatex">\[
+\begin{aligned}
+\hat x^- &amp;= f(\hat x_{k-1}), &amp; P^- &amp;= F_k P F_k^\top + Q\\
+y &amp;= z - h(\hat x^-), &amp; S &amp;= H_k P^- H_k^\top + R, \quad K = P^- H_k^\top S^{-1}\\
+\hat x &amp;= \hat x^- + K y, &amp; P &amp;= (I - K H_k) P^-
+\end{aligned}
+\]</div>
+<ul>
+<li>Cheap and widely used (it navigated the Apollo missions).</li>
+<li>Needs Jacobians, analytic or numerical.</li>
+<li>Can diverge when the function is strongly curved over the width of the uncertainty, typically with
+  a poor initial guess.</li>
+</ul>
+<h2 id="83-unscented-kalman-filter-ukf">8.3 Unscented Kalman filter (UKF)</h2>
+<p>Rather than linearising the function, <strong>sample the distribution</strong> deterministically
+(Julier &amp; Uhlmann, 1997; Wan &amp; van der Merwe, 2000). For an <span class="arithmatex">\(n\)</span>-dimensional state choose <span class="arithmatex">\(2n+1\)</span>
+sigma points:</p>
+<div class="arithmatex">\[
+\chi_0 = \hat x, \qquad \chi_{i} = \hat x + \Big(\sqrt{(n+\lambda)P}\Big)_i, \qquad \chi_{n+i} = \hat x - \Big(\sqrt{(n+\lambda)P}\Big)_i
+\]</div>
+<p>with <span class="arithmatex">\(\lambda = \alpha^2(n+\kappa) - n\)</span> and weights</p>
+<div class="arithmatex">\[
+W^m_0 = \frac{\lambda}{n+\lambda}, \quad W^c_0 = W^m_0 + 1 - \alpha^2 + \beta, \quad W^m_i = W^c_i = \frac{1}{2(n+\lambda)}
+\]</div>
+<p>Push every point through the real <span class="arithmatex">\(f\)</span> (or <span class="arithmatex">\(h\)</span>) and recompute a weighted mean and covariance. The
+result is accurate to second order for any non-linearity, needs no Jacobians, and costs about <span class="arithmatex">\(2n+1\)</span>
+function evaluations per step. Filterha uses <span class="arithmatex">\(\alpha = 0.1\)</span> (0.5 in the demo), <span class="arithmatex">\(\beta = 2\)</span>
+(optimal for Gaussians) and <span class="arithmatex">\(\kappa = 0\)</span> by default.</p>
+<h3 id="demo-a-pendulum-seen-by-a-camera">Demo: a pendulum seen by a camera</h3>
+<p>The state is the angle <span class="arithmatex">\(\theta\)</span> and rate <span class="arithmatex">\(\dot\theta\)</span>; the dynamics <span class="arithmatex">\(\ddot\theta = -\frac{g}{L}\sin\theta - c\dot\theta\)</span>
+are non-linear, and so is the camera, which reports the bob position <span class="arithmatex">\((L\sin\theta, -L\cos\theta)\)</span>.</p>
+<p><img alt="EKF and UKF on the pendulum. Right: the first second, starting from a wrong initial angle." src="../images/f08_pendulum.png" /></p>
+<p>Both filters lock on within a fraction of a second. The UKF typically recovers slightly faster from
+a poor initial guess, because it never depends on a local slope evaluated at the wrong place. Try
+other release angles and guesses in <strong>Kalman lab → Non-linear: EKF vs UKF</strong>.</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">filterha</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExtendedKalmanFilter</span><span class="p">,</span> <span class="n">UnscentedKalmanFilter</span>
+
+<span class="n">ukf</span> <span class="o">=</span> <span class="n">UnscentedKalmanFilter</span><span class="p">(</span><span class="n">fx</span><span class="p">,</span> <span class="n">hx</span><span class="p">,</span> <span class="n">Q</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">P0</span><span class="p">)</span>  <span class="c1"># fx(x, dt) -&gt; x, hx(x) -&gt; z</span>
+<span class="n">xs</span><span class="p">,</span> <span class="n">Ps</span> <span class="o">=</span> <span class="n">ukf</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">dt</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="84-sensor-fusion-gyroscope-accelerometer">8.4 Sensor fusion: gyroscope + accelerometer</h2>
+<p>Estimating the tilt of a robot or a drone is the textbook fusion problem:</p>
+<table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>Strength</th>
+<th>Weakness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gyroscope (rate)</td>
+<td>smooth, fast, unaffected by vibration</td>
+<td>integrating it drifts because of bias</td>
+</tr>
+<tr>
+<td>Accelerometer (gravity direction)</td>
+<td>absolute angle, no drift</td>
+<td>noisy, disturbed by linear acceleration</td>
+</tr>
+</tbody>
+</table>
+<p>The gyro is good at <strong>high frequencies</strong>, the accelerometer at <strong>low frequencies</strong>.</p>
+<h3 id="complementary-filter">Complementary filter</h3>
+<p>High-pass the integrated gyro and low-pass the accelerometer with complementary filters that sum to one:</p>
+<div class="arithmatex">\[
+\hat\theta_k = a\,\big(\hat\theta_{k-1} + \omega_k\,\Delta t\big) + (1-a)\,\theta^{\text{acc}}_k, \qquad a = \frac{\tau}{\tau + \Delta t}
+\]</div>
+<p><span class="arithmatex">\(\tau\)</span> is the crossover time constant: below <span class="arithmatex">\(1/(2\pi\tau)\)</span> Hz the accelerometer wins, above it the gyro.
+One line of code, no matrices, and it is the default in many flight controllers (see Mahony et al., 2008,
+for the 3-D version).</p>
+<h3 id="kalman-filter-with-bias-estimation">Kalman filter with bias estimation</h3>
+<p>Put the gyro bias <span class="arithmatex">\(b\)</span> in the state and use the gyro reading as the control input:</p>
+<div class="arithmatex">\[
+\begin{bmatrix}\theta\\ b\end{bmatrix}_k = \begin{bmatrix}1 &amp; -\Delta t\\ 0 &amp; 1\end{bmatrix}\begin{bmatrix}\theta\\ b\end{bmatrix}_{k-1} + \begin{bmatrix}\Delta t\\ 0\end{bmatrix}\omega_k + w_k,
+\qquad z_k = \theta^{\text{acc}}_k = [\,1\ \ 0\,]\begin{bmatrix}\theta\\ b\end{bmatrix}_k + v_k
+\]</div>
+<p>The filter <strong>learns the bias</strong> and removes it, which a fixed complementary filter cannot do.</p>
+<p><img alt="Tilt estimation: gyro-only drifts, the accelerometer is noisy, the complementary filter is good and the Kalman filter, which also estimates the bias, is best." src="../images/f08_imu.png" /></p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">filterha.fusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">ComplementaryFilter</span><span class="p">,</span> <span class="n">imu_kalman</span><span class="p">,</span> <span class="n">simulate_imu</span>
+
+<span class="n">d</span> <span class="o">=</span> <span class="n">simulate_imu</span><span class="p">(</span><span class="n">gyro_bias</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">accel_noise</span><span class="o">=</span><span class="mf">3.0</span><span class="p">)</span>
+<span class="n">theta_cf</span> <span class="o">=</span> <span class="n">ComplementaryFilter</span><span class="p">(</span><span class="n">tau</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">gyro</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">accel_angle</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">dt</span><span class="p">)</span>
+<span class="n">theta_kf</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">sigma</span> <span class="o">=</span> <span class="n">imu_kalman</span><span class="p">(</span><span class="n">d</span><span class="o">.</span><span class="n">gyro</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">accel_angle</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">dt</span><span class="p">)</span>
+</code></pre></div>
+<h2 id="85-multi-dimensional-tracking">8.5 Multi-dimensional tracking</h2>
+<p>The same linear Kalman filter works in any dimension. For a target moving in a plane, stack two
+constant-velocity models into a 4-state filter <span class="arithmatex">\([x, \dot x, y, \dot y]\)</span> that measures <span class="arithmatex">\((x, y)\)</span>:</p>
+<p><img alt="2-D tracking with 95% uncertainty ellipses; the RTS smoother hugs the true path." src="../images/f08_tracking.png" /></p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">filterha.fusion</span><span class="w"> </span><span class="kn">import</span> <span class="n">simulate_tracking_2d</span><span class="p">,</span> <span class="n">track_2d</span>
+
+<span class="n">t</span><span class="p">,</span> <span class="n">truth</span><span class="p">,</span> <span class="n">meas</span> <span class="o">=</span> <span class="n">simulate_tracking_2d</span><span class="p">(</span><span class="n">sigma</span><span class="o">=</span><span class="mf">1.5</span><span class="p">)</span>
+<span class="n">out</span><span class="p">,</span> <span class="n">smoothed</span><span class="p">,</span> <span class="n">P_smoothed</span> <span class="o">=</span> <span class="n">track_2d</span><span class="p">(</span><span class="n">meas</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">q</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">r</span><span class="o">=</span><span class="mf">1.5</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div>
+<p>Next: <a href="../09-choosing-and-tuning/">choosing and tuning a filter</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../07-kalman-filter/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 7. The Kalman filter">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                7. The Kalman filter
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../09-choosing-and-tuning/" class="md-footer__link md-footer__link--next" aria-label="Next: 9. Choosing and tuning">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                9. Choosing and tuning
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

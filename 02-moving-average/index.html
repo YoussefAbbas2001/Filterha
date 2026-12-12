@@ -1,0 +1,943 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn, simulate, tune and select digital filters - from moving averages to the unscented Kalman filter.">
+      
+      
+      
+      
+        <link rel="prev" href="../01-fundamentals/">
+      
+      
+        <link rel="next" href="../03-exponential-smoothing/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>2. Moving averages - Filterha</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#2-moving-averages-median-and-savitzky-golay" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Filterha" class="md-header__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Filterha
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2. Moving averages
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Filterha" class="md-nav__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Filterha
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Moving averages
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Moving averages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#21-simple-moving-average-sma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Simple moving average (SMA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-weighted-moving-average-wma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Weighted moving average (WMA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-median-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Median filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#24-savitzky-golay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Savitzky-Golay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#25-choosing-the-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Choosing the window
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-exponential-smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Exponential smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-gh-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. The g-h family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-iir-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Classical IIR filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-adaptive-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Adaptive filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Kalman filter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-nonlinear-and-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Non-linear filters and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-choosing-and-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Choosing and tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#21-simple-moving-average-sma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Simple moving average (SMA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#22-weighted-moving-average-wma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 Weighted moving average (WMA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#23-median-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 Median filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#24-savitzky-golay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Savitzky-Golay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#25-choosing-the-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Choosing the window
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="2-moving-averages-median-and-savitzky-golay">2. Moving averages, median and Savitzky-Golay</h1>
+<p>Window filters look at the last <span class="arithmatex">\(N\)</span> samples (or <span class="arithmatex">\(N\)</span> samples centred on <span class="arithmatex">\(k\)</span>) and combine them.
+They are the simplest smoothers and a good baseline for everything else.</p>
+<p><img alt="Weights given to past samples by four smoothers." src="../images/f02_kernels.png" /></p>
+<h2 id="21-simple-moving-average-sma">2.1 Simple moving average (SMA)</h2>
+<div class="arithmatex">\[
+\hat x_k = \frac{1}{N}\sum_{i=0}^{N-1} z_{k-i}
+\]</div>
+<p><strong>Noise.</strong> Averaging <span class="arithmatex">\(N\)</span> independent samples divides the noise variance by <span class="arithmatex">\(N\)</span>, so the noise
+standard deviation falls by <span class="arithmatex">\(\sqrt N\)</span>. To halve the noise you need four times the window.</p>
+<p><strong>Lag.</strong> The average age of the samples in the window is <span class="arithmatex">\(\frac{N-1}{2}\)</span> samples. On a ramp of slope
+<span class="arithmatex">\(s\)</span> per sample the SMA trails the truth by exactly <span class="arithmatex">\(s\,\frac{N-1}{2}\)</span>.</p>
+<p><strong>Frequency response.</strong> The SMA is an FIR filter with <span class="arithmatex">\(N\)</span> equal taps:</p>
+<div class="arithmatex">\[
+|H(f)| = \left|\frac{\sin(\pi f N/f_s)}{N\,\sin(\pi f/f_s)}\right|
+\]</div>
+<p>It has <strong>notches</strong> (zero gain) at every multiple of <span class="arithmatex">\(f_s/N\)</span>, which makes the SMA excellent at
+removing a known periodic disturbance (for example mains hum at 50 Hz with <span class="arithmatex">\(N = f_s/50\)</span>), but its
+side-lobes only fall slowly, so high-frequency noise leaks through.</p>
+<p><img alt="Frequency response of SMAs of three lengths, and an EMA with the same average sample age." src="../images/f02_sma_freq.png" /></p>
+<p><img alt="Longer windows smooth more but lag more and erase fast oscillations." src="../images/f02_windows.png" /></p>
+<p><strong>Cost.</strong> With a running sum, <span class="arithmatex">\(S_k = S_{k-1} + z_k - z_{k-N}\)</span>, each sample costs one addition and one
+subtraction, whatever <span class="arithmatex">\(N\)</span> is. Filterha uses a cumulative sum, which is the vectorised version of
+the same idea. The first <span class="arithmatex">\(N-1\)</span> outputs use an expanding window so that there is no start-up dip.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Set <code>centered=True</code> to centre the window on <span class="arithmatex">\(k\)</span>. The lag disappears, but the filter becomes
+non-causal (offline only).</p>
+</div>
+<h2 id="22-weighted-moving-average-wma">2.2 Weighted moving average (WMA)</h2>
+<p>Give newer samples more weight, linearly: weight <span class="arithmatex">\(N\)</span> for the newest sample down to 1 for the oldest.</p>
+<div class="arithmatex">\[
+\hat x_k = \frac{\sum_{i=0}^{N-1} (N-i)\,z_{k-i}}{N(N+1)/2}
+\]</div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>SMA</th>
+<th>WMA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lag (samples)</td>
+<td><span class="arithmatex">\((N-1)/2\)</span></td>
+<td><span class="arithmatex">\((N-1)/3\)</span></td>
+</tr>
+<tr>
+<td>Noise variance factor</td>
+<td><span class="arithmatex">\(1/N\)</span></td>
+<td><span class="arithmatex">\(\dfrac{2(2N+1)}{3N(N+1)}\)</span> (about <span class="arithmatex">\(4/(3N)\)</span>)</td>
+</tr>
+</tbody>
+</table>
+<p>For the same window, the WMA lags one third less and keeps about a third more noise variance.</p>
+<h2 id="23-median-filter">2.3 Median filter</h2>
+<div class="arithmatex">\[
+\hat x_k = \operatorname{median}(z_{k-N+1}, \dots, z_k)
+\]</div>
+<p>A median is not moved by a few extreme values: a window of <span class="arithmatex">\(N\)</span> samples ignores up to <span class="arithmatex">\(\frac{N-1}{2}\)</span>
+outliers in a row. It also preserves sharp <strong>edges</strong> (steps), which linear filters always smear.</p>
+<p><img alt="On data with spikes, an SMA jumps with every outlier; the median does not." src="../images/f02_median.png" /></p>
+<p>The median is <strong>non-linear</strong>: it has no transfer function, and it removes Gaussian noise less
+efficiently than a mean of the same length. A common pattern is a short median (to kill spikes)
+followed by a linear smoother or a Kalman filter.</p>
+<h2 id="24-savitzky-golay">2.4 Savitzky-Golay</h2>
+<p>Instead of averaging, fit a polynomial of degree <span class="arithmatex">\(p\)</span> to the <span class="arithmatex">\(N\)</span> samples around <span class="arithmatex">\(k\)</span> by least
+squares and take its value at the centre (Savitzky &amp; Golay, 1964). The fit reduces to a fixed set
+of convolution weights, so it is as cheap as an FIR filter.</p>
+<ul>
+<li>A polynomial can bend, so <strong>peaks keep their height and width</strong>, unlike with a moving average.</li>
+<li>The same fit gives smoothed <strong>derivatives</strong> for free (Filterha returns the first derivative as
+  <code>extras["velocity"]</code>).</li>
+<li>The window is centred, so it is <strong>non-causal</strong>. Use it offline.</li>
+</ul>
+<p><img alt="A narrow and a wide peak smoothed by a centred SMA and by Savitzky-Golay of the same length." src="../images/f02_savgol.png" /></p>
+<p>Rules of thumb: the window must be odd and larger than <span class="arithmatex">\(p+1\)</span>. Higher <span class="arithmatex">\(p\)</span> follows sharper features
+but smooths less; <span class="arithmatex">\(p = 2\)</span> to <span class="arithmatex">\(4\)</span> covers most uses.</p>
+<h2 id="25-choosing-the-window">2.5 Choosing the window</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Start with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove white noise, signal slower than about <span class="arithmatex">\(f_s/(4N)\)</span></td>
+<td>SMA</td>
+</tr>
+<tr>
+<td>Same, a bit less lag</td>
+<td>WMA</td>
+</tr>
+<tr>
+<td>Spikes, glitches, step-like signals</td>
+<td>Median, <span class="arithmatex">\(N = 2\times\)</span>(longest burst) <span class="arithmatex">\(+1\)</span></td>
+</tr>
+<tr>
+<td>Offline, keep peak shapes, need derivatives</td>
+<td>Savitzky-Golay</td>
+</tr>
+<tr>
+<td>Remove a periodic disturbance of period <span class="arithmatex">\(P\)</span> samples</td>
+<td>SMA with <span class="arithmatex">\(N = P\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">filterha</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fh</span>
+
+<span class="n">fh</span><span class="o">.</span><span class="n">MovingAverage</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">fh</span><span class="o">.</span><span class="n">MedianFilter</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">z</span><span class="p">)</span>
+<span class="n">fh</span><span class="o">.</span><span class="n">SavitzkyGolay</span><span class="p">(</span><span class="n">window</span><span class="o">=</span><span class="mi">31</span><span class="p">,</span> <span class="n">polyorder</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span><span class="o">.</span><span class="n">extras</span><span class="p">[</span><span class="s2">"velocity"</span><span class="p">]</span>
+</code></pre></div>
+<p>Next: <a href="../03-exponential-smoothing/">exponential smoothing</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../01-fundamentals/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1. Fundamentals">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                1. Fundamentals
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../03-exponential-smoothing/" class="md-footer__link md-footer__link--next" aria-label="Next: 3. Exponential smoothing">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                3. Exponential smoothing
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

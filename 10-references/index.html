@@ -1,0 +1,943 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn, simulate, tune and select digital filters - from moving averages to the unscented Kalman filter.">
+      
+      
+      
+      
+        <link rel="prev" href="../09-choosing-and-tuning/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>10. References - Filterha</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#10-references-and-glossary" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Filterha" class="md-header__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Filterha
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              10. References
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Filterha" class="md-nav__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Filterha
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01-fundamentals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-moving-average/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Moving averages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-exponential-smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Exponential smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-gh-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. The g-h family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-iir-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Classical IIR filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-adaptive-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Adaptive filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Kalman filter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-nonlinear-and-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Non-linear filters and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-choosing-and-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Choosing and tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. References
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#books-and-courses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Books and courses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#original-papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Original papers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glossary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#books-and-courses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Books and courses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#original-papers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Original papers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Glossary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="10-references-and-glossary">10. References and glossary</h1>
+<h2 id="books-and-courses">Books and courses</h2>
+<ol>
+<li><strong>R. Labbe</strong>, <em>Kalman and Bayesian Filters in Python</em>, 2015–. Free, interactive, and the best
+   first read on g-h and Kalman filters. <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python">https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python</a></li>
+<li><strong>D. Simon</strong>, <em>Optimal State Estimation: Kalman, H∞, and Nonlinear Approaches</em>, Wiley, 2006.</li>
+<li><strong>Y. Bar-Shalom, X. R. Li, T. Kirubarajan</strong>, <em>Estimation with Applications to Tracking and
+   Navigation</em>, Wiley, 2001. The reference for kinematic models and process noise.</li>
+<li><strong>E. Brookner</strong>, <em>Tracking and Kalman Filtering Made Easy</em>, Wiley, 1998. g-h and g-h-k filters,
+   critically damped gains.</li>
+<li><strong>A. V. Oppenheim, R. W. Schafer</strong>, <em>Discrete-Time Signal Processing</em>, 3rd ed., Pearson, 2010.</li>
+<li><strong>S. W. Smith</strong>, <em>The Scientist and Engineer's Guide to Digital Signal Processing</em>, 1997.
+   Free online: <a href="https://www.dspguide.com">https://www.dspguide.com</a></li>
+<li><strong>R. J. Hyndman, G. Athanasopoulos</strong>, <em>Forecasting: Principles and Practice</em>, 3rd ed., OTexts,</li>
+<li>Exponential smoothing chapter: <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
+<li><strong>G. Welch, G. Bishop</strong>, <em>An Introduction to the Kalman Filter</em>, UNC-Chapel Hill TR 95-041.</li>
+</ol>
+<h2 id="original-papers">Original papers</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kalman filter</td>
+<td>R. E. Kalman, "A New Approach to Linear Filtering and Prediction Problems", <em>J. Basic Engineering</em> 82(1):35–45, 1960. doi:10.1115/1.3662552</td>
+</tr>
+<tr>
+<td>RTS smoother</td>
+<td>H. E. Rauch, F. Tung, C. T. Striebel, "Maximum likelihood estimates of linear dynamic systems", <em>AIAA Journal</em> 3(8):1445–1450, 1965. doi:10.2514/3.3166</td>
+</tr>
+<tr>
+<td>Unscented transform</td>
+<td>S. J. Julier, J. K. Uhlmann, "A New Extension of the Kalman Filter to Nonlinear Systems", <em>Proc. SPIE AeroSense</em>, 1997</td>
+</tr>
+<tr>
+<td>Unscented filtering</td>
+<td>S. J. Julier, J. K. Uhlmann, "Unscented Filtering and Nonlinear Estimation", <em>Proc. IEEE</em> 92(3):401–422, 2004. doi:10.1109/JPROC.2003.823141</td>
+</tr>
+<tr>
+<td>UKF (scaled sigma points)</td>
+<td>E. A. Wan, R. van der Merwe, "The Unscented Kalman Filter for Nonlinear Estimation", <em>IEEE AS-SPCC</em>, 2000. doi:10.1109/ASSPCC.2000.882463</td>
+</tr>
+<tr>
+<td>α-β optimal gains</td>
+<td>T. R. Benedict, G. W. Bordner, "Synthesis of an optimal set of radar track-while-scan smoothing equations", <em>IRE Trans. Automatic Control</em> 7(4):27–32, 1962</td>
+</tr>
+<tr>
+<td>Tracking index</td>
+<td>P. R. Kalata, "The Tracking Index: A Generalized Parameter for α-β and α-β-γ Target Trackers", <em>IEEE Trans. AES</em> 20(2):174–182, 1984. doi:10.1109/TAES.1984.310438</td>
+</tr>
+<tr>
+<td>Exponential smoothing</td>
+<td>R. G. Brown, <em>Statistical Forecasting for Inventory Control</em>, McGraw-Hill, 1959</td>
+</tr>
+<tr>
+<td>Holt's method</td>
+<td>C. C. Holt, "Forecasting seasonals and trends by exponentially weighted moving averages", ONR memo 1957; reprinted <em>Int. J. Forecasting</em> 20(1):5–10, 2004. doi:10.1016/j.ijforecast.2003.09.015</td>
+</tr>
+<tr>
+<td>Holt-Winters</td>
+<td>P. R. Winters, "Forecasting Sales by Exponentially Weighted Moving Averages", <em>Management Science</em> 6(3):324–342, 1960. doi:10.1287/mnsc.6.3.324</td>
+</tr>
+<tr>
+<td>Damped trend</td>
+<td>E. S. Gardner, E. McKenzie, "Forecasting Trends in Time Series", <em>Management Science</em> 31(10):1237–1246, 1985</td>
+</tr>
+<tr>
+<td>Savitzky-Golay</td>
+<td>A. Savitzky, M. J. E. Golay, "Smoothing and Differentiation of Data by Simplified Least Squares Procedures", <em>Analytical Chemistry</em> 36(8):1627–1639, 1964. doi:10.1021/ac60214a047</td>
+</tr>
+<tr>
+<td>Butterworth filter</td>
+<td>S. Butterworth, "On the Theory of Filter Amplifiers", <em>Wireless Engineer</em> 7:536–541, 1930</td>
+</tr>
+<tr>
+<td>Forward-backward filtering</td>
+<td>F. Gustafsson, "Determining the initial states in forward-backward filtering", <em>IEEE Trans. Signal Processing</em> 44(4):988–992, 1996</td>
+</tr>
+<tr>
+<td>One Euro filter</td>
+<td>G. Casiez, N. Roussel, D. Vogel, "1€ Filter: A Simple Speed-based Low-pass Filter for Noisy Input in Interactive Systems", <em>CHI</em> 2012. doi:10.1145/2207676.2208639, <a href="https://gery.casiez.net/1euro/">https://gery.casiez.net/1euro/</a></td>
+</tr>
+<tr>
+<td>Complementary filters</td>
+<td>R. Mahony, T. Hamel, J.-M. Pflimlin, "Nonlinear Complementary Filters on the Special Orthogonal Group", <em>IEEE Trans. Automatic Control</em> 53(5):1203–1218, 2008. doi:10.1109/TAC.2008.923738</td>
+</tr>
+<tr>
+<td>Nelder-Mead</td>
+<td>J. A. Nelder, R. Mead, "A Simplex Method for Function Minimization", <em>The Computer Journal</em> 7(4):308–313, 1965</td>
+</tr>
+<tr>
+<td>Sobol sequences</td>
+<td>I. M. Sobol', "On the distribution of points in a cube and the approximate evaluation of integrals", <em>USSR Comput. Math. &amp; Math. Phys.</em> 7(4):86–112, 1967</td>
+</tr>
+<tr>
+<td>SciPy</td>
+<td>P. Virtanen et al., "SciPy 1.0: Fundamental Algorithms for Scientific Computing in Python", <em>Nature Methods</em> 17:261–272, 2020</td>
+</tr>
+</tbody>
+</table>
+<h2 id="glossary">Glossary</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Causal</strong></td>
+<td>output at <span class="arithmatex">\(k\)</span> uses only samples up to <span class="arithmatex">\(k\)</span>; required for real-time use</td>
+</tr>
+<tr>
+<td><strong>Cutoff frequency</strong></td>
+<td>frequency where the gain falls to −3 dB (half power)</td>
+</tr>
+<tr>
+<td><strong>Group delay</strong></td>
+<td>delay of a narrow band of frequencies, <span class="arithmatex">\(-d\varphi/d\omega\)</span>; at 0 Hz it is the lag on slow signals</td>
+</tr>
+<tr>
+<td><strong>Innovation</strong></td>
+<td><span class="arithmatex">\(y_k = z_k - H\hat x^-_k\)</span>, the measurement minus its prediction</td>
+</tr>
+<tr>
+<td><strong>Kalman gain</strong></td>
+<td>weight <span class="arithmatex">\(K\)</span> given to the innovation; between 0 (ignore the sensor) and 1 (trust it fully)</td>
+</tr>
+<tr>
+<td><strong>LTI</strong></td>
+<td>linear time-invariant; fully described by a transfer function</td>
+</tr>
+<tr>
+<td><strong>NIS</strong></td>
+<td>normalised innovation squared, <span class="arithmatex">\(y^\top S^{-1} y\)</span>; averages <span class="arithmatex">\(m\)</span> (measurement size) when the filter is consistent</td>
+</tr>
+<tr>
+<td><strong>Nyquist frequency</strong></td>
+<td><span class="arithmatex">\(f_s/2\)</span>, the highest frequency a sampled signal can represent</td>
+</tr>
+<tr>
+<td><strong>Process noise <span class="arithmatex">\(Q\)</span></strong></td>
+<td>covariance of what the motion model does not explain</td>
+</tr>
+<tr>
+<td><strong>Measurement noise <span class="arithmatex">\(R\)</span></strong></td>
+<td>covariance of the sensor noise</td>
+</tr>
+<tr>
+<td><strong>Residual</strong></td>
+<td>measurement minus estimate (or minus prediction, depending on the author)</td>
+</tr>
+<tr>
+<td><strong>Roughness</strong></td>
+<td>RMS of the second difference; Filterha's smoothness measure</td>
+</tr>
+<tr>
+<td><strong>Sigma points</strong></td>
+<td>deterministic samples used by the UKF to propagate mean and covariance</td>
+</tr>
+<tr>
+<td><strong>Smoother</strong></td>
+<td>estimator that uses past <em>and future</em> measurements (non-causal)</td>
+</tr>
+<tr>
+<td><strong>Steady state</strong></td>
+<td>regime after the gains and covariances stop changing</td>
+</tr>
+<tr>
+<td><strong>Zero-phase</strong></td>
+<td>forward-backward filtering; no phase distortion, non-causal</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../09-choosing-and-tuning/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 9. Choosing and tuning">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                9. Choosing and tuning
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

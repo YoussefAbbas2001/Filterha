@@ -1,0 +1,1121 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn, simulate, tune and select digital filters - from moving averages to the unscented Kalman filter.">
+      
+      
+      
+      
+        <link rel="prev" href="..">
+      
+      
+        <link rel="next" href="../02-moving-average/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>1. Fundamentals - Filterha</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#1-fundamentals-of-filtering" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Filterha" class="md-header__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Filterha
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              1. Fundamentals
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Filterha" class="md-nav__button md-logo" aria-label="Filterha" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Filterha
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/YoussefAbbas2001/Filterha" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    YoussefAbbas2001/Filterha
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Fundamentals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#11-what-noise-looks-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 What noise looks like
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-the-one-trade-off-you-cannot-escape-noise-vs-lag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 The one trade-off you cannot escape: noise vs. lag
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-causal-vs-non-causal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Causal vs. non-causal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-the-frequency-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 The frequency view
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-two-families-of-implementations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Two families of implementations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-judging-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 Judging a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-in-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 In code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02-moving-average/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Moving averages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03-exponential-smoothing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Exponential smoothing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04-gh-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. The g-h family
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05-iir-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Classical IIR filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-adaptive-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Adaptive filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. The Kalman filter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08-nonlinear-and-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Non-linear filters and fusion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09-choosing-and-tuning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Choosing and tuning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. References
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#11-what-noise-looks-like" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 What noise looks like
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#12-the-one-trade-off-you-cannot-escape-noise-vs-lag" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 The one trade-off you cannot escape: noise vs. lag
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#13-causal-vs-non-causal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 Causal vs. non-causal
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#14-the-frequency-view" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 The frequency view
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#15-two-families-of-implementations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Two families of implementations
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#16-judging-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 Judging a filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#17-in-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.7 In code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="1-fundamentals-of-filtering">1. Fundamentals of filtering</h1>
+<p>A sensor never gives you the quantity you care about. It gives you that quantity <strong>plus noise</strong>,
+sampled at discrete instants. A <em>filter</em> turns this stream of imperfect measurements into a better
+estimate of the truth.</p>
+<div class="arithmatex">\[
+z_k = x_k + v_k
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_k\)</span></td>
+<td>the true value at sample <span class="arithmatex">\(k\)</span> (position, temperature, angle, ...)</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z_k\)</span></td>
+<td>the measurement the sensor reports</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(v_k\)</span></td>
+<td>measurement noise</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\hat x_k\)</span></td>
+<td>the filter's estimate of <span class="arithmatex">\(x_k\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Delta t\)</span></td>
+<td>the sample period (<code>dt</code> everywhere in Filterha); the sample rate is <span class="arithmatex">\(f_s = 1/\Delta t\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><img alt="A noisy ramp, its truth and a filtered estimate. Right: the filtered error is far narrower than the raw error." src="../images/f01_anatomy.png" /></p>
+<h2 id="11-what-noise-looks-like">1.1 What noise looks like</h2>
+<p>Real sensors misbehave in different ways, and the right filter depends on <em>which</em> way.
+Every one of these can be simulated in the app (<strong>Playground → Build a signal → Sensor imperfections</strong>).</p>
+<table>
+<thead>
+<tr>
+<th>Noise</th>
+<th>What you see</th>
+<th>Typical cause</th>
+<th>Filters that cope well</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>White Gaussian</td>
+<td>fine, random jitter around the truth</td>
+<td>thermal / electronic noise</td>
+<td>almost all; Kalman is optimal</td>
+</tr>
+<tr>
+<td>Heavy-tailed / outliers</td>
+<td>rare, huge spikes</td>
+<td>EMI, loose cables, multipath</td>
+<td>median filter</td>
+</tr>
+<tr>
+<td>Coloured (pink, 1/f)</td>
+<td>slow wander, correlated samples</td>
+<td>drift in electronics, flicker noise</td>
+<td>hard: model it as a state</td>
+</tr>
+<tr>
+<td>Bias and drift</td>
+<td>constant or slowly growing offset</td>
+<td>calibration, temperature</td>
+<td>none alone; needs a second sensor (fusion)</td>
+</tr>
+<tr>
+<td>Quantisation</td>
+<td>staircase values</td>
+<td>low-resolution ADC</td>
+<td>any smoother</td>
+</tr>
+<tr>
+<td>Dropouts</td>
+<td>missing samples</td>
+<td>packet loss, sensor timeouts</td>
+<td>Kalman, g-h (predict through the gap)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>No filter can remove a <strong>bias</strong> from a single sensor: a constant offset looks exactly like the
+signal. Removing it needs extra information, for example a second sensor (see
+<a href="../08-nonlinear-and-fusion/">sensor fusion</a>).</p>
+</div>
+<h2 id="12-the-one-trade-off-you-cannot-escape-noise-vs-lag">1.2 The one trade-off you cannot escape: noise vs. lag</h2>
+<p>Every smoother averages measurements together. Averaging over a <strong>longer memory</strong> removes more
+noise, but the estimate then reflects <em>older</em> data, so it <strong>lags</strong> behind a moving signal and
+flattens fast details.</p>
+<p><img alt="Left: three EMAs with different memory. Right: total error is the sum of a noise term and a lag term, and has a sweet spot." src="../images/f01_tradeoff.png" /></p>
+<p>This is the <strong>bias-variance trade-off</strong>. The mean squared error splits into two parts:</p>
+<div class="arithmatex">\[
+\mathbb{E}\big[(\hat x_k - x_k)^2\big] = \underbrace{\big(\mathbb{E}[\hat x_k] - x_k\big)^2}_{\text{bias}^2\text{: lag, distortion}} + \underbrace{\operatorname{Var}(\hat x_k)}_{\text{variance: noise let through}}
+\]</div>
+<ul>
+<li>too little smoothing: low bias, high variance (jittery output);</li>
+<li>too much smoothing: low variance, high bias (laggy, rounded output);</li>
+<li>the best setting depends on <strong>how fast the signal moves relative to how noisy the sensor is</strong>.</li>
+</ul>
+<p>Filters with a <strong>motion model</strong> (g-h, Holt, Kalman) beat this trade-off for signals that match the
+model: a filter that knows the signal is a ramp can average heavily <em>without</em> lagging behind it.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>This is why the <a href="../09-choosing-and-tuning/">Tuner</a> exists: the sweet spot is data-dependent, so
+let the computer find it, and look at the error landscape to see how sharp it is.</p>
+</div>
+<h2 id="13-causal-vs-non-causal">1.3 Causal vs. non-causal</h2>
+<p>A <strong>causal</strong> filter computes <span class="arithmatex">\(\hat x_k\)</span> from <span class="arithmatex">\(z_0 \dots z_k\)</span> only. That is the only kind you can run
+live on a robot. A <strong>non-causal</strong> filter also uses future samples <span class="arithmatex">\(z_{k+1}, z_{k+2}, \dots\)</span>: it can
+centre its window on <span class="arithmatex">\(k\)</span> and therefore has <strong>no lag</strong>, but only works offline on a recording.</p>
+<p><img alt="A causal Butterworth filter delays the pulse; the same filter run forwards and backwards (filtfilt) does not." src="../images/f01_causal.png" /></p>
+<p>In Filterha, every filter has a <code>causal</code> attribute. Options that make a filter non-causal are
+labelled <em>offline</em> in the app: centred moving average/median, Savitzky-Golay, zero-phase IIR and
+the Kalman RTS smoother.</p>
+<h2 id="14-the-frequency-view">1.4 The frequency view</h2>
+<p>A smooth signal changes slowly, so its energy sits at <strong>low frequencies</strong>. White noise spreads its
+energy evenly over <strong>all frequencies</strong> up to the Nyquist frequency <span class="arithmatex">\(f_s/2\)</span>. A low-pass filter keeps
+the band where the signal lives and attenuates the rest.</p>
+<p><img alt="Power spectrum of a three-tone signal buried in white noise, with a low-pass filter's gain on top." src="../images/f01_spectrum.png" /></p>
+<p>Filters that are <strong>linear and time-invariant</strong> (LTI) are fully described by their transfer function</p>
+<div class="arithmatex">\[
+H(z) = \frac{b_0 + b_1 z^{-1} + \dots + b_M z^{-M}}{1 + a_1 z^{-1} + \dots + a_N z^{-N}}
+\quad\Longleftrightarrow\quad
+\hat x_k = \sum_{i=0}^{M} b_i z_{k-i} - \sum_{j=1}^{N} a_j \hat x_{k-j}
+\]</div>
+<p>Evaluating <span class="arithmatex">\(H\)</span> on the unit circle, <span class="arithmatex">\(H(e^{j2\pi f/f_s})\)</span>, gives the <strong>frequency response</strong>:</p>
+<ul>
+<li><strong>gain</strong> <span class="arithmatex">\(|H|\)</span>: how much each frequency is kept (in dB: <span class="arithmatex">\(20\log_{10}|H|\)</span>);</li>
+<li><strong>cutoff frequency</strong> <span class="arithmatex">\(f_c\)</span>: where the gain falls to <span class="arithmatex">\(-3\)</span> dB (half the power);</li>
+<li><strong>phase</strong> <span class="arithmatex">\(\angle H\)</span> and <strong>group delay</strong> <span class="arithmatex">\(\tau_g = -\frac{d\angle H}{d\omega}\)</span>: how long each
+  frequency is delayed. The group delay at 0 Hz is exactly the lag you see on slow signals.</li>
+</ul>
+<p>Filterha computes <span class="arithmatex">\((b, a)\)</span> for every LTI filter, <em>including</em> the g-h, Holt and Kalman filters in
+their steady state, so you can compare all of them on the <strong>Frequency response</strong> page.</p>
+<div class="admonition tip">
+<p class="admonition-title">Important</p>
+<p>Frequencies above <span class="arithmatex">\(f_s/2\)</span> cannot be represented: they fold back (alias) onto lower ones.
+Filtering after sampling cannot undo aliasing. If your noise is above <span class="arithmatex">\(f_s/2\)</span>, filter in hardware
+before the ADC, or sample faster.</p>
+</div>
+<h2 id="15-two-families-of-implementations">1.5 Two families of implementations</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>FIR / window filters</th>
+<th>IIR / recursive filters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output depends on</td>
+<td>the last <span class="arithmatex">\(N\)</span> inputs</td>
+<td>the last inputs <em>and</em> previous outputs</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>SMA, WMA, Savitzky-Golay</td>
+<td>EMA, RC low-pass, Butterworth, g-h, Kalman</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td><span class="arithmatex">\(N\)</span> samples</td>
+<td>a few state variables</td>
+</tr>
+<tr>
+<td>Phase</td>
+<td>can be exactly linear</td>
+<td>non-linear in general</td>
+</tr>
+<tr>
+<td>Stability</td>
+<td>always stable</td>
+<td>needs poles inside the unit circle</td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-judging-a-filter">1.6 Judging a filter</h2>
+<p>Filterha reports the same metrics everywhere (<code>filterha.metrics.evaluate</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Needs truth?</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RMSE, MAE, max error</td>
+<td>yes</td>
+<td>accuracy of <span class="arithmatex">\(\hat x\)</span> against <span class="arithmatex">\(x\)</span></td>
+</tr>
+<tr>
+<td>Noise reduction (dB)</td>
+<td>yes</td>
+<td><span class="arithmatex">\(10\log_{10}\frac{\overline{(z-x)^2}}{\overline{(\hat x-x)^2}}\)</span>; +10 dB means 10× less error power</td>
+</tr>
+<tr>
+<td>Lag</td>
+<td>no</td>
+<td>delay (samples) that best aligns <span class="arithmatex">\(\hat x\)</span> with the truth, or with <span class="arithmatex">\(z\)</span></td>
+</tr>
+<tr>
+<td>Roughness ratio</td>
+<td>no</td>
+<td>RMS of the second difference of <span class="arithmatex">\(\hat x\)</span> divided by that of <span class="arithmatex">\(z\)</span>. 0.1 = ten times smoother</td>
+</tr>
+<tr>
+<td>One-step prediction RMSE</td>
+<td>no</td>
+<td>RMS of <span class="arithmatex">\(z_k - \hat x_{k\mid k-1}\)</span>: how well the filter predicts the next sample</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>no</td>
+<td>microseconds of compute per sample</td>
+</tr>
+</tbody>
+</table>
+<p>With real data you rarely have the truth. The <strong>one-step prediction error</strong> is then the standard
+way to compare and tune causal filters, because it only uses the measurements.</p>
+<h2 id="17-in-code">1.7 In code</h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">filterha</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fh</span>
+
+<span class="n">t</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">truth</span><span class="p">,</span> <span class="n">scenario</span> <span class="o">=</span> <span class="n">fh</span><span class="o">.</span><span class="n">load_scenario</span><span class="p">(</span><span class="s2">"robot"</span><span class="p">)</span>  <span class="c1"># reproducible demo data</span>
+<span class="n">f</span> <span class="o">=</span> <span class="n">fh</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="s2">"ema"</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.2</span><span class="p">)</span>  <span class="c1"># or fh.ExponentialSmoothing(0.2)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">z</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="n">scenario</span><span class="o">.</span><span class="n">dt</span><span class="p">)</span>
+
+<span class="n">res</span><span class="o">.</span><span class="n">estimate</span>  <span class="c1"># x̂_k|k</span>
+<span class="n">res</span><span class="o">.</span><span class="n">prediction</span>  <span class="c1"># x̂_k|k-1 (what the filter expected before seeing z_k)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">extras</span>  <span class="c1"># velocity, std, gain, ... depending on the filter</span>
+<span class="n">fh</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">res</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">truth</span><span class="p">)</span>
+</code></pre></div>
+<p>Recursive filters can also run one sample at a time:</p>
+<div class="highlight"><pre><span></span><code><span class="n">f</span> <span class="o">=</span> <span class="n">fh</span><span class="o">.</span><span class="n">GHFilter</span><span class="p">(</span><span class="n">g</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">h</span><span class="o">=</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="n">f</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">z0</span><span class="o">=</span><span class="n">first_sample</span><span class="p">)</span>
+<span class="k">while</span> <span class="n">robot</span><span class="o">.</span><span class="n">running</span><span class="p">:</span>
+    <span class="n">x_hat</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">read_sensor</span><span class="p">(),</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.01</span><span class="p">)</span>
+</code></pre></div>
+<p>Next: <a href="../02-moving-average/">moving averages and friends</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href=".." class="md-footer__link md-footer__link--prev" aria-label="Previous: Home">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Home
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../02-moving-average/" class="md-footer__link md-footer__link--next" aria-label="Next: 2. Moving averages">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                2. Moving averages
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.footer", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
