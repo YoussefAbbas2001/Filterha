@@ -1,0 +1,23 @@
+name: Docs site
+
+# Builds the MkDocs site from docs/ and publishes it to the gh-pages branch.
+# Enable it once in Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mkdocs.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install mkdocs-material mkdocs-callouts
+      - run: mkdocs gh-deploy --force

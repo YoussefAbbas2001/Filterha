@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "filterha"
+version = "2.0.0"
+description = "Learn, simulate, tune and select digital filters: moving averages, exponential smoothing, g-h, IIR, One Euro and Kalman (KF/EKF/UKF)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Youssef Abbas" }]
+requires-python = ">=3.10"
+keywords = ["filter", "kalman", "signal processing", "robotics", "sensor fusion", "exponential smoothing", "streamlit"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+]
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40", "plotly>=5.20", "pandas>=2.0"]
+docs = ["matplotlib>=3.7", "mkdocs-material>=9.5", "mkdocs-callouts>=1.9"]
+dev = ["pytest>=7", "ruff>=0.5", "matplotlib>=3.7", "playwright>=1.40"]
+
+[project.urls]
+Homepage = "https://github.com/YoussefAbbas2001/Filterha"
+Documentation = "https://github.com/YoussefAbbas2001/Filterha/tree/main/docs"
+
+[tool.setuptools.packages.find]
+include = ["filterha*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741", "B905", "E731", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/views/*.py" = ["I001"]
