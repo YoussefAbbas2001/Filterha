@@ -168,6 +168,10 @@ streaming loop with dropouts, and IMU fusion.
 | [9. Choosing and tuning](docs/09-choosing-and-tuning.md) | decision guide, auto-select, how the tuner works, pitfalls |
 | [10. References](docs/10-references.md) | books, original papers, glossary |
 
+Prefer to play first? The [interactive digital filters page](https://youssefabbas.com/learn/robotics/digital-filters/)
+teaches the main ideas with twelve small experiments in the browser. The book behind this project is
+[*Kalman and Bayesian Filters in Python*](https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python).
+
 All 31 figures are generated from the library itself by `scripts/make_figures.py`.
 
 <p align="center"><img src="docs/images/f07_q_r.png" alt="Kalman filter error for three q/R ratios" width="90%"></p>
